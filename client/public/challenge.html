@@ -115,20 +115,20 @@
 
         try {
           widgetId = turnstile.render('#turnstile', {
-            siteKey: key,
-            callback: (token) => {
-              window.verifyTurnstileToken(token);
-            },
-            'error-callback': () => {
-              showError('Turnstile error. Refresh and try again.');
-            },
-            'expired-callback': () => {
-              if (widgetId !== null) {
-                turnstile.remove(widgetId);
-                widgetId = null;
-                renderWidget();
-              }
-            },
+              sitekey: key,
+              callback: (token) => {
+                  window.verifyTurnstileToken(token);
+              },
+              'error-callback': () => {
+                  showError('Turnstile error. Refresh and try again.');
+              },
+              'expired-callback': () => {
+                  if (widgetId !== null) {
+                      turnstile.remove(widgetId);
+                      widgetId = null;
+                      renderWidget();
+                  }
+              },
           });
         } catch (err) {
           showError('Turnstile initialization failed: ' + (err.message || err));
