@@ -1,28 +1,27 @@
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
 const COOKIE_NAME = '__ezconv_verified';
 
-function hasVerifiedCookie(headers: Headers): boolean {
-  const cookie = headers.get('cookie');
-  if (!cookie) {
-    return false;
-  }
-  return cookie.split(';').some((c) => c.trim().startsWith(`${COOKIE_NAME}=1`));
+function hasVerifiedCookie(request: NextRequest): boolean {
+  const cookie = request.cookies.get(COOKIE_NAME);
+  return cookie?.value === '1';
 }
 
-export function middleware(request: Request): Response | undefined {
-  const url = new URL(request.url);
-  const pathname = url.pathname;
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
 
   // Always allow the challenge page and the verify API (no cookie gate)
   if (pathname === '/challenge' || pathname.startsWith('/api/')) {
-    return undefined;
+    return NextResponse.next();
   }
 
   // Redirect to challenge if not verified
-  if (!hasVerifiedCookie(request.headers)) {
-    return Response.redirect(new URL('/challenge', url));
+  if (!hasVerifiedCookie(request)) {
+    return NextResponse.redirect(new URL('/challenge', request.url));
   }
 
-  return undefined;
+  return NextResponse.next();
 }
 
 export const config = {
