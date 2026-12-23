@@ -5,7 +5,7 @@ function hasVerifiedCookie(headers: Headers): boolean {
   if (!cookie) {
     return false;
   }
-  return cookie.split('; ').some((c) => c.startsWith(`${COOKIE_NAME}=1`));
+  return cookie.split(';').some((c) => c.trim().startsWith(`${COOKIE_NAME}=1`));
 }
 
 export function middleware(request: Request): Response | undefined {
@@ -22,7 +22,6 @@ export function middleware(request: Request): Response | undefined {
     return Response.redirect(new URL('/challenge', url));
   }
 
-  // Allow the request to continue to the destination
   return undefined;
 }
 
