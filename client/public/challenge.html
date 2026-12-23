@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Verify — EllamConv</title>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer onload="renderWidget()" onerror="showError('Turnstile failed to load. Please refresh.')"></script>
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
@@ -100,6 +100,16 @@
       };
 
       function renderWidget() {
+      if (typeof turnstile === 'undefined') {
+          showError('Turnstile failed to load. Please refresh.');
+          return;
+        }
+
+        if (siteKey === 'NEXT_PUBLIC_CLOUDFLARE_SITEKEY') {
+          showError('Turnstile site key not configured. Please set your Cloudflare Turnstile site key.');
+          btn.disabled = true;
+          return;
+        }
         widgetId = turnstile.render('#turnstile', {
           siteKey,
           callback: (token) => {
@@ -117,8 +127,6 @@
           },
         });
       }
-
-      renderWidget();
     </script>
   </body>
 </html>
