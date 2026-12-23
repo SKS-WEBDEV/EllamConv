@@ -14,7 +14,7 @@ import ResultsPanel from './components/ResultsPanel.jsx';
 
 const COOKIE_NAME = '__ezconv_verified';
 
-function hasVerifiedCookie(): boolean {
+function hasVerifiedCookie() {
   if (typeof document === 'undefined') return false;
   const cookie = document.cookie;
   if (!cookie) return false;
