@@ -105,13 +105,13 @@
           return;
         }
 
-        if (siteKey === 'NEXT_PUBLIC_CLOUDFLARE_SITEKEY') {
-          showError('Turnstile site key not configured. Please set your Cloudflare Turnstile site key.');
+        if (typeof siteKey !== 'string' || siteKey === 'NEXT_PUBLIC_CLOUDFLARE_SITEKEY') {
+          showError('Turnstile site key not configured properly.');
           btn.disabled = true;
           return;
         }
         widgetId = turnstile.render('#turnstile', {
-          siteKey,
+          siteKey: siteKey,
           callback: (token) => {
             window.verifyTurnstileToken(token);
           },
