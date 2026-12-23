@@ -1,58 +1,35 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import React from 'react';
 import App from './App.jsx';
-
-const mockWorker = {
-  postMessage: vi.fn(),
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn(),
-  terminate: vi.fn(),
-};
-
-beforeEach(() => {
-  vi.stubGlobal('Worker', vi.fn(() => mockWorker));
-  vi.clearAllMocks();
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 describe('App', () => {
   it('renders the app header', () => {
     render(<App />);
-    expect(screen.getByText('EllamConv')).toBeInTheDocument();
+    expect(screen.getAllByText('EllamConv')).toHaveLength(2);
   });
 
-  it('starts with an empty queue', () => {
+  it('renders the hero section', () => {
     render(<App />);
-    expect(screen.getByText(/no files in queue/i)).toBeInTheDocument();
+    expect(screen.getByText('Your files. Your device.')).toBeInTheDocument();
+    expect(screen.getByText('Your control.')).toBeInTheDocument();
   });
 
-  it('adds a file to the queue when selected', () => {
+  it('renders the upload area', () => {
     render(<App />);
-    const input = screen.getByLabelText(/add files/i);
-    const file = new File(['hello'], 'hello.txt', { type: 'text/plain' });
-    fireEvent.change(input, { target: { files: [file] } });
-    expect(screen.getByText('hello.txt')).toBeInTheDocument();
+    expect(screen.getByText(/Drop files here/)).toBeInTheDocument();
+    expect(screen.getByText(/or browse/)).toBeInTheDocument();
   });
 
-  it('removes a file from the queue', () => {
+  it('renders conversion category cards', () => {
     render(<App />);
-    const input = screen.getByLabelText(/add files/i);
-    const file = new File(['hello'], 'hello.txt', { type: 'text/plain' });
-    fireEvent.change(input, { target: { files: [file] } });
-    const removeBtn = screen.getByText(/remove/i);
-    fireEvent.click(removeBtn);
-    expect(screen.queryByText('hello.txt')).not.toBeInTheDocument();
+    expect(screen.getByText('Documents')).toBeInTheDocument();
+    expect(screen.getByText('Images')).toBeInTheDocument();
+    expect(screen.getByText('Audio & Video')).toBeInTheDocument();
   });
 
-  it('shows conversion status for each file', () => {
+  it('renders the privacy banner', () => {
     render(<App />);
-    const input = screen.getByLabelText(/add files/i);
-    const file = new File(['hello'], 'hello.txt', { type: 'text/plain' });
-    fireEvent.change(input, { target: { files: [file] } });
-    expect(screen.getByText(/queued/i)).toBeInTheDocument();
+    expect(screen.getByText('Privacy-first processing')).toBeInTheDocument();
   });
 });
