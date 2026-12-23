@@ -9,8 +9,8 @@ describe('Shell', () => {
     expect(screen.getByText('Hello World')).toBeInTheDocument();
   });
 
-  it('renders header and footer', () => {
+  it('applies dark navy text color', () => {
     render(<Shell>content</Shell>);
-    expect(screen.getByText('EllamConv')).toBeInTheDocument();
+    expect(screen.getByText('content')).toHaveClass('text-dark-navy');
   });
 });
