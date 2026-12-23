@@ -100,32 +100,40 @@
       };
 
       function renderWidget() {
-      if (typeof turnstile === 'undefined') {
+        if (typeof turnstile === 'undefined') {
           showError('Turnstile failed to load. Please refresh.');
           return;
         }
 
-        if (typeof siteKey !== 'string' || siteKey === 'NEXT_PUBLIC_CLOUDFLARE_SITEKEY') {
+        const key = typeof siteKey === 'string' ? siteKey : String(siteKey || '');
+
+        if (!key || key === 'NEXT_PUBLIC_CLOUDFLARE_SITEKEY') {
           showError('Turnstile site key not configured properly.');
           btn.disabled = true;
           return;
         }
-        widgetId = turnstile.render('#turnstile', {
-          siteKey: siteKey,
-          callback: (token) => {
-            window.verifyTurnstileToken(token);
-          },
-          'error-callback': () => {
-            showError('Turnstile error. Refresh and try again.');
-          },
-          'expired-callback': () => {
-            if (widgetId !== null) {
-              turnstile.remove(widgetId);
-              widgetId = null;
-              renderWidget();
-            }
-          },
-        });
+
+        try {
+          widgetId = turnstile.render('#turnstile', {
+            siteKey: key,
+            callback: (token) => {
+              window.verifyTurnstileToken(token);
+            },
+            'error-callback': () => {
+              showError('Turnstile error. Refresh and try again.');
+            },
+            'expired-callback': () => {
+              if (widgetId !== null) {
+                turnstile.remove(widgetId);
+                widgetId = null;
+                renderWidget();
+              }
+            },
+          });
+        } catch (err) {
+          showError('Turnstile initialization failed: ' + (err.message || err));
+          btn.disabled = true;
+        }
       }
     </script>
   </body>
