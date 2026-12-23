@@ -12,12 +12,34 @@ import QueueList from './components/QueueList.jsx';
 import ConvertButton from './components/ConvertButton.jsx';
 import ResultsPanel from './components/ResultsPanel.jsx';
 
+const COOKIE_NAME = '__ezconv_verified';
+
+function hasVerifiedCookie(): boolean {
+  if (typeof document === 'undefined') return false;
+  const cookie = document.cookie;
+  if (!cookie) return false;
+  return cookie.split(';').some((c) => c.trim().startsWith(`${COOKIE_NAME}=1`));
+}
+
 export default function App() {
   const [queue, setQueue] = useState([]);
   const [results, setResults] = useState([]);
   const [isConverting, setIsConverting] = useState(false);
+  const [gatePassed, setGatePassed] = useState(false);
   const workerRef = useRef(null);
   const resultUrlsRef = useRef(new Set());
+
+  useEffect(() => {
+    if (!hasVerifiedCookie()) {
+      window.location.href = '/challenge';
+      return;
+    }
+    setGatePassed(true);
+  }, []);
+
+  if (!gatePassed) {
+    return null;
+  }
 
   const addFiles = useCallback((files) => {
     const newItems = Array.from(files).map((file) => ({
