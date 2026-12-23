@@ -86,14 +86,15 @@ export default async function handler(req, res) {
 
     // Check verification result
     if (!verifyJson.success) {
-        console.error(
-            "[verify-turnstile] Cloudflare rejected token:",
-            verifyJson["error-codes"]
-        );
-
+        console.error("[Turnstile Debug]", {
+            errors: verifyJson["error-codes"],
+            hostname: verifyJson.hostname,
+            success: verifyJson.success
+        });
+    
         return res.status(401).json({
             error: "verification failed",
-            codes: verifyJson["error-codes"]
+            codes: verifyJson["error-codes"] || []
         });
     }
 
