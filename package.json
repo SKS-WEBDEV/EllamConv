@@ -4,13 +4,14 @@
 	"private": true,
 	"description": "EllamConv — client-side file conversion tool (replica of ezconv by c4lyp5o)",
 	"scripts": {
-		"install:all": "bun install && bun install --cwd client",
-		"dev": "bun --cwd client run dev",
+		"postinstall": "bun install --cwd=client",
+		"install:all": "bun install && bun install --cwd=client",
+		"dev": "bun --cwd=client run dev",
 		"lint": "bunx biome check .",
 		"lint:fix": "bunx biome check --write .",
-		"test": "bun --cwd client run test",
-		"build": "bun --cwd client run build",
-		"preview": "bun --cwd client run preview"
+		"test": "bun --cwd=client run test",
+		"build": "bun --cwd=client run build",
+		"preview": "bun --cwd=client run preview"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.8"
