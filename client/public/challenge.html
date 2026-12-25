@@ -9,38 +9,38 @@
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        background: #0b0c10;
-        color: #c5c6c7;
+        background: #f8fafc;
+        color: #0f172a;
         height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
       }
       .card {
-        background: #1f2833;
-        border: 1px solid #45a29e;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
         border-radius: 12px;
         padding: 40px;
         max-width: 400px;
         width: 90%;
         text-align: center;
       }
-      .card h1 { color: #66fcf1; margin-bottom: 8px; font-size: 20px; }
-      .card p { color: #a6aca6; margin-bottom: 24px; font-size: 14px; line-height: 1.5; }
+      .card h1 { color: #0f172a; margin-bottom: 8px; font-size: 20px; font-weight: 700; }
+      .card p { color: #64748b; margin-bottom: 24px; font-size: 14px; line-height: 1.5; }
       #turnstile { margin: 0 auto 16px; }
-      .error { color: #ff5f5f; font-size: 13px; margin-bottom: 16px; min-height: 18px; }
+      .error { color: #ef4444; font-size: 13px; margin-bottom: 16px; min-height: 18px; }
       button {
-        background: #45a29e;
-        color: #0b0c10;
+        background: #0ea5e9;
+        color: #ffffff;
         border: none;
-        border-radius: 6px;
+        border-radius: 8px;
         padding: 10px 20px;
         font-weight: 600;
         cursor: pointer;
         font-size: 14px;
       }
       button:disabled { opacity: 0.5; cursor: not-allowed; }
-      a { color: #66fcf1; text-decoration: none; }
+      a { color: #0ea5e9; text-decoration: none; }
       a:hover { text-decoration: underline; }
     </style>
   </head>
@@ -48,20 +48,18 @@
     <div class="card">
       <h1>Verify you're human</h1>
       <p>
-        EllamConv runs entirely in your browser. To keep bots out, please complete the verification
-        below before entering the app.
+        EllamConv runs entirely in your browser. To keep bots out, please complete the verification below before entering the app.
       </p>
       <div id="turnstile"></div>
       <div id="error" class="error"></div>
       <button id="verifyBtn" type="button" disabled>Verify</button>
-      <p style="margin-top: 16px; font-size: 12px; color: #667;">
+      <p style="margin-top: 16px; font-size: 12px; color: #64748b;">
         Built on <a href="https://github.com/c4lyp5o/ezconv" target="_blank" rel="noopener">ezconv</a> by c4lyp5o
       </p>
     </div>
 
     <script>
-      // Replace NEXT_PUBLIC_CLOUDFLARE_SITEKEY with your actual Turnstile site key before deploying.
-      const siteKey = '0x4AAAAAAHBSgCZ0afbN_yAj';
+      const siteKey = '0x4AAAAAAG9t27nCG4vCqRgV';
       const errorEl = document.getElementById('error');
       const btn = document.getElementById('verifyBtn');
       let widgetId = null;
@@ -115,20 +113,20 @@
 
         try {
           widgetId = turnstile.render('#turnstile', {
-              sitekey: key,
-              callback: (token) => {
-                  window.verifyTurnstileToken(token);
-              },
-              'error-callback': () => {
-                  showError('Turnstile error. Refresh and try again.');
-              },
-              'expired-callback': () => {
-                  if (widgetId !== null) {
-                      turnstile.remove(widgetId);
-                      widgetId = null;
-                      renderWidget();
-                  }
-              },
+            siteKey: key,
+            callback: (token) => {
+              window.verifyTurnstileToken(token);
+            },
+            'error-callback': () => {
+              showError('Turnstile error. Refresh and try again.');
+            },
+            'expired-callback': () => {
+              if (widgetId !== null) {
+                turnstile.remove(widgetId);
+                widgetId = null;
+                renderWidget();
+              }
+            },
           });
         } catch (err) {
           showError('Turnstile initialization failed: ' + (err.message || err));
