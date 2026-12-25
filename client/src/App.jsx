@@ -12,6 +12,7 @@ import QueueList from './components/QueueList.jsx';
 import ConvertButton from './components/ConvertButton.jsx';
 import ResultsPanel from './components/ResultsPanel.jsx';
 import LogPanel from './components/LogPanel.jsx';
+import FormatSelector from './components/FormatSelector.jsx';
 import { createLogger } from './logger.js';
 
 const COOKIE_NAME = '__ezconv_verified';
@@ -30,6 +31,7 @@ export default function App() {
   const [results, setResults] = useState([]);
   const [isConverting, setIsConverting] = useState(false);
   const [gatePassed, setGatePassed] = useState(false);
+  const [targetFormat, setTargetFormat] = useState('');
   const workerRef = useRef(null);
   const resultUrlsRef = useRef(new Set());
 
@@ -55,6 +57,7 @@ export default function App() {
       };
     }));
     setQueue((q) => [...q, ...newItems]);
+    setTargetFormat('');
     logger.info('Files added to queue', {
       count: newItems.length,
       files: newItems.map((i) => i.file.name),
@@ -72,25 +75,38 @@ export default function App() {
     });
   }, [queue]);
 
+  const onFormatSelect = useCallback((format) => {
+    setTargetFormat(format);
+    logger.info('Conversion target selected', {
+      target: format,
+      action: 'select_format',
+    });
+  }, []);
+
   const convertAll = useCallback(() => {
     if (isConverting || queue.length === 0 || !workerRef.current) return;
+    if (!targetFormat) {
+      logger.error('No target format selected', {
+        action: 'convert_error',
+      });
+      return;
+    }
     const worker = workerRef.current;
     setIsConverting(true);
     const jobId = `job-${Date.now()}`;
     const first = queue[0];
-    const ext = first.file.name.split('.').pop();
     logger.info('Conversion started', {
       jobId,
       filename: first.file.name,
-      target: ext === 'txt' ? 'csv' : 'png',
+      target: targetFormat,
       action: 'convert_start',
     });
     worker.postMessage({
       action: 'convert',
       jobId,
       filename: first.file.name,
-      target: ext === 'txt' ? 'csv' : 'png',
-      ext,
+      target: targetFormat,
+      ext: first.file.name.split('.').pop(),
       arrayBuffer: first.arrayBuffer,
       quality: 0.85,
       imageOptions: {},
@@ -185,6 +201,10 @@ export default function App() {
       {!queueIsEmpty && (
         <section className="max-w-2xl mx-auto px-6 mb-8">
           <h2 className="text-sm font-bold text-dark-navy mb-4">Queue</h2>
+          <FormatSelector
+            file={queue[0].file}
+            onFormatSelect={onFormatSelect}
+          />
           <QueueList items={queue} onRemove={removeFile} />
           <div className="flex justify-end mt-4">
             <ConvertButton onConvert={convertAll} isConverting={isConverting} />
