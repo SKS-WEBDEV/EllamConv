@@ -7,7 +7,6 @@ import ConversionCards from './components/ConversionCards.jsx';
 import PopularConversions from './components/PopularConversions.jsx';
 import PrivacyBanner from './components/PrivacyBanner.jsx';
 import Footer from './components/Footer.jsx';
-import BackgroundShapes from './components/BackgroundShapes.jsx';
 import LogPanel from './components/LogPanel.jsx';
 import { createLogger } from './logger.js';
 
@@ -35,7 +34,6 @@ export default function App() {
   return (
     <Shell>
       <Navbar />
-      <BackgroundShapes />
       <Hero />
       <ConversionZone />
       <ConversionCards />

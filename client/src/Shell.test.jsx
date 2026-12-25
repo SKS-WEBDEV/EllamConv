@@ -11,6 +11,6 @@ describe('Shell', () => {
 
   it('applies dark navy text color', () => {
     render(<Shell>content</Shell>);
-    expect(screen.getByText('content')).toHaveClass('text-slate-900');
+    expect(screen.getByText('content')).toHaveClass('text-foreground');
   });
 });
