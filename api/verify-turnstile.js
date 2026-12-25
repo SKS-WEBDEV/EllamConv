@@ -102,7 +102,6 @@ export default async function handler(req, res) {
 
 	const cookie = [
 		"__ezconv_verified=1",
-		"HttpOnly",
 		"SameSite=Strict",
 		"Path=/",
 		`Max-Age=${maxAge}`,
