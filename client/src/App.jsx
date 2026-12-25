@@ -116,7 +116,7 @@ export default function App() {
     setQueue((q) =>
       q.map((item) => ({ ...item, status: 'converting', jobId }))
     );
-  }, [queue, isConverting]);
+  }, [queue, isConverting, targetFormat]);
 
   useEffect(() => {
     let worker = null;
