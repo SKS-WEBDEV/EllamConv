@@ -37,11 +37,17 @@ export default function ConversionZone() {
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [targets, setTargets] = useState([]);
 
   const handleFileSelect = (files) => {
     if (files.length === 0) return;
     const f = files[0];
+    const ext = f.name.split('.').pop();
+    const category = getCategory(ext);
+    const targets = category ? CATEGORY_TARGETS[category] : [];
     setFile(f);
+    setTargets(targets);
+    setTargetFormat(targets[0] || '');
     setResult(null);
     setError(null);
     setProgress(0);
