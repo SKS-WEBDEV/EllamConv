@@ -11,8 +11,12 @@ import BackgroundShapes from './components/BackgroundShapes.jsx';
 import QueueList from './components/QueueList.jsx';
 import ConvertButton from './components/ConvertButton.jsx';
 import ResultsPanel from './components/ResultsPanel.jsx';
+import LogPanel from './components/LogPanel.jsx';
+import { createLogger } from './logger.js';
 
 const COOKIE_NAME = '__ezconv_verified';
+
+const logger = createLogger();
 
 function hasVerifiedCookie() {
   if (typeof document === 'undefined') return false;
@@ -31,9 +35,11 @@ export default function App() {
 
   useEffect(() => {
     if (!hasVerifiedCookie()) {
+      logger.info('Bot verification required', { action: 'redirect', path: '/challenge' });
       window.location.href = '/challenge';
       return;
     }
+    logger.info('Bot verification passed', { action: 'gate_passed' });
     setGatePassed(true);
   }, []);
 
@@ -45,11 +51,22 @@ export default function App() {
       progress: 0,
     }));
     setQueue((q) => [...q, ...newItems]);
+    logger.info('Files added to queue', {
+      count: newItems.length,
+      files: newItems.map((i) => i.file.name),
+      action: 'add_files',
+    });
   }, []);
 
   const removeFile = useCallback((id) => {
+    const removed = queue.find((item) => item.id === id);
     setQueue((q) => q.filter((item) => item.id !== id));
-  }, []);
+    logger.info('File removed from queue', {
+      id,
+      filename: removed?.file.name,
+      action: 'remove_file',
+    });
+  }, [queue]);
 
   const convertAll = useCallback(() => {
     if (isConverting || queue.length === 0 || !workerRef.current) return;
@@ -58,6 +75,12 @@ export default function App() {
     const jobId = `job-${Date.now()}`;
     const first = queue[0];
     const ext = first.file.name.split('.').pop();
+    logger.info('Conversion started', {
+      jobId,
+      filename: first.file.name,
+      target: ext === 'txt' ? 'csv' : 'png',
+      action: 'convert_start',
+    });
     worker.postMessage({
       action: 'convert',
       jobId,
@@ -97,6 +120,12 @@ export default function App() {
                   : item
               )
             );
+            logger.info('Conversion completed', {
+              jobId,
+              filename: event.data.filename,
+              mime,
+              action: 'convert_done',
+            });
           } else if (status === 'error') {
             setQueue((q) =>
               q.map((item) =>
@@ -105,16 +134,29 @@ export default function App() {
                   : item
               )
             );
+            logger.error('Conversion failed', {
+              jobId,
+              error: message,
+              action: 'convert_error',
+            });
           } else if (status === 'ffmpeg-progress') {
             setQueue((q) =>
               q.map((item) =>
                 item.jobId === jobId ? { ...item, progress: ratio } : item
               )
             );
+            logger.info('Conversion progress', {
+              jobId,
+              progress: Math.round((ratio || 0) * 100),
+              action: 'convert_progress',
+            });
           }
         };
       } catch (err) {
-        console.warn('Worker unavailable:', err.message);
+        logger.error('Worker unavailable', {
+          error: err.message,
+          action: 'worker_error',
+        });
       }
     }
     workerRef.current = worker;
@@ -149,6 +191,7 @@ export default function App() {
       <ConversionCards />
       <PopularConversions />
       <PrivacyBanner />
+      <LogPanel />
       <Footer />
     </Shell>
   );
