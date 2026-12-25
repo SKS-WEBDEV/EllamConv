@@ -2,73 +2,116 @@ export default async function handler(req, res) {
 	// Only POST allowed
 	if (req.method !== "POST") {
 		res.setHeader("Allow", "POST");
-		return res.status(405).json({ error: "method not allowed" });
+		return res.status(405).json({
+			error: "method not allowed"
+		});
 	}
 
+	// Get Cloudflare secret
 	const secret = process.env.CF_TURNSTILE_SECRET;
+
 	if (!secret) {
-		// Log full details server-side only; never leak to client
-		console.error("[verify-turnstile] CF_TURNSTILE_SECRET is not configured");
-		return res.status(500).json({ error: "verification service unavailable" });
+		console.error(
+			"[verify-turnstile] CF_TURNSTILE_SECRET is missing"
+		);
+		return res.status(500).json({
+			error: "verification service unavailable"
+		});
 	}
 
+	// Handle Vercel's already-parsed request body
 	let body;
+
 	try {
-		body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+		body = typeof req.body === "string"
+			? JSON.parse(req.body || "{}")
+			: req.body || {};
 	} catch {
-		return res.status(400).json({ error: "invalid request body" });
+		return res.status(400).json({
+			error: "invalid request body"
+		});
 	}
 
 	const { token } = body;
+
 	if (!token || typeof token !== "string") {
-		return res.status(400).json({ error: "missing token" });
-	}
-
-	// Verify with Cloudflare Turnstile
-	const formData = new URLSearchParams();
-	formData.append("secret", secret);
-	formData.append("response", token);
-
-	let verifyRes;
-	try {
-		verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-			method: "POST",
-			body: formData,
-			headers: { "Content-Type": "application/x-www-form-urlencoded" },
+		return res.status(400).json({
+			error: "missing token"
 		});
-	} catch (err) {
-		console.error("[verify-turnstile] siteverify request failed:", err);
-		return res.status(500).json({ error: "verification service unavailable" });
 	}
 
+	// Verify token with Cloudflare
 	let verifyJson;
+
 	try {
+		const formData = new URLSearchParams();
+
+		formData.append("secret", secret);
+		formData.append("response", token);
+
+		// Optional: include visitor IP
+		const ip = req.headers["x-forwarded-for"]
+			?.split(",")[0]
+			?.trim();
+
+		if (ip) {
+			formData.append("remoteip", ip);
+		}
+
+		const verifyRes = await fetch(
+			"https://challenges.cloudflare.com/turnstile/v0/siteverify",
+			{
+				method: "POST",
+				headers: {
+					"Content-Type":
+						"application/x-www-form-urlencoded"
+				},
+				body: formData
+			}
+		);
+
 		verifyJson = await verifyRes.json();
-	} catch {
-		console.error("[verify-turnstile] siteverify returned non-JSON");
-		return res.status(500).json({ error: "verification service unavailable" });
+
+	} catch (err) {
+		console.error(
+			"[verify-turnstile] Cloudflare request failed:",
+			err
+		);
+
+		return res.status(500).json({
+			error: "verification service unavailable"
+		});
 	}
 
+	// Check verification result
 	if (!verifyJson.success) {
-		// Log the error codes server-side for debugging, return generic to client
-		console.error("[verify-turnstile] siteverify failed:", verifyJson["error-codes"]);
-		return res.status(401).json({ error: "verification failed" });
+		console.error("[Turnstile Debug]", {
+			errors: verifyJson["error-codes"],
+			hostname: verifyJson.hostname,
+			success: verifyJson.success
+		});
+
+		return res.status(401).json({
+			error: "verification failed",
+			codes: verifyJson["error-codes"] || []
+		});
 	}
 
-	// Verification succeeded — set client-readable verification cookie (7 days)
+	// Verification successful: create cookie
 	const maxAge = 604800;
-	const isSecure =
-		process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
-	const cookieValue = [
-		`__ezconv_verified=1`,
-		`SameSite=Strict`,
-		`Path=/`,
-		`Max-Age=${maxAge}`,
-		isSecure ? "Secure" : "",
-	]
-		.filter(Boolean)
-		.join("; ");
 
-	res.setHeader("Set-Cookie", cookieValue);
-	return res.status(200).json({ success: true });
+	const cookie = [
+		"__ezconv_verified=1",
+		"HttpOnly",
+		"SameSite=Strict",
+		"Path=/",
+		`Max-Age=${maxAge}`,
+		"Secure"
+	].join("; ");
+
+	res.setHeader("Set-Cookie", cookie);
+
+	return res.status(200).json({
+		success: true
+	});
 }
