@@ -37,10 +37,6 @@ export default function App() {
     setGatePassed(true);
   }, []);
 
-  if (!gatePassed) {
-    return null;
-  }
-
   const addFiles = useCallback((files) => {
     const newItems = Array.from(files).map((file) => ({
       id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -127,6 +123,10 @@ export default function App() {
       resultUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     };
   }, []);
+
+  if (!gatePassed) {
+    return null;
+  }
 
   const queueIsEmpty = queue.length === 0;
 

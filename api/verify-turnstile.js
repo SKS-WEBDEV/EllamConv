@@ -14,7 +14,7 @@ export default async function handler(req, res) {
 
 	let body;
 	try {
-		body = JSON.parse(req.body || "{}");
+		body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
 	} catch {
 		return res.status(400).json({ error: "invalid request body" });
 	}
@@ -55,13 +55,12 @@ export default async function handler(req, res) {
 		return res.status(401).json({ error: "verification failed" });
 	}
 
-	// Verification succeeded — set HttpOnly verification cookie (7 days)
+	// Verification succeeded — set client-readable verification cookie (7 days)
 	const maxAge = 604800;
 	const isSecure =
 		process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
 	const cookieValue = [
 		`__ezconv_verified=1`,
-		`HttpOnly`,
 		`SameSite=Strict`,
 		`Path=/`,
 		`Max-Age=${maxAge}`,
