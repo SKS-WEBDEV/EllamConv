@@ -43,12 +43,16 @@ export default function App() {
     setGatePassed(true);
   }, []);
 
-  const addFiles = useCallback((files) => {
-    const newItems = Array.from(files).map((file) => ({
-      id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-      file,
-      status: 'queued',
-      progress: 0,
+  const addFiles = useCallback(async (files) => {
+    const newItems = await Promise.all(Array.from(files).map(async (file) => {
+      const arrayBuffer = await file.arrayBuffer();
+      return {
+        id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        file,
+        arrayBuffer,
+        status: 'queued',
+        progress: 0,
+      };
     }));
     setQueue((q) => [...q, ...newItems]);
     logger.info('Files added to queue', {
@@ -87,7 +91,7 @@ export default function App() {
       filename: first.file.name,
       target: ext === 'txt' ? 'csv' : 'png',
       ext,
-      arrayBuffer: null,
+      arrayBuffer: first.arrayBuffer,
       quality: 0.85,
       imageOptions: {},
       mediaOptions: {},
