@@ -2,7 +2,7 @@ import JSZip from "jszip";
 import { archivePreview, archiveValidateLimits } from "../archive.js";
 
 // Re-compresses a ZIP at the highest level, within the safety limits.
-export async function convertArchive(file) {
+export async function convertArchive(file, settings = {}) {
 	const buffer = await file.arrayBuffer();
 	const { files } = await archivePreview(buffer);
 	const expanded = files.reduce((sum, f) => sum + f.size, 0);
@@ -13,6 +13,6 @@ export async function convertArchive(file) {
 		type: "blob",
 		mimeType: "application/zip",
 		compression: "DEFLATE",
-		compressionOptions: { level: 9 },
+		compressionOptions: { level: settings.level ?? 9 },
 	});
 }

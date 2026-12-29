@@ -47,11 +47,14 @@ function toRows(data) {
 	);
 }
 
-export async function convertData(file, ext, target) {
+// Excel forbids these characters and names over 31 characters
+const sheetName = (name) => String(name || "").replace(/[\\/?*[\]:]/g, " ").trim().slice(0, 31) || "Sheet1";
+
+export async function convertData(file, ext, target, settings = {}) {
 	const data = await parse(file, ext);
 	let output;
 
-	if (target === "json") output = JSON.stringify(data, null, 2);
+	if (target === "json") output = JSON.stringify(data, null, Number(settings.indent ?? 2));
 	else if (target === "jsonl") output = convertJsonToJsonl(Array.isArray(data) ? data : [data]).output;
 	else if (target === "yaml") output = convertJsonToYaml(data).output;
 	else {
@@ -59,10 +62,10 @@ export async function convertData(file, ext, target) {
 		const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
 		if (target === "xlsx") {
 			const book = XLSX.utils.book_new();
-			XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows, { header: columns }), "Sheet1");
+			XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows, { header: columns }), sheetName(settings.sheetName));
 			output = XLSX.write(book, { bookType: "xlsx", type: "array" });
 		} else {
-			output = Papa.unparse(rows, { columns, delimiter: target === "tsv" ? "\t" : "," });
+			output = Papa.unparse(rows, { columns, delimiter: target === "tsv" ? "\t" : (settings.delimiter ?? ",") });
 		}
 	}
 

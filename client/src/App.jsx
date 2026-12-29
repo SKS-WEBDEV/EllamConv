@@ -1,11 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import Shell from './ez/Shell.jsx';
-import Navbar from './components/Navbar.jsx';
-import Hero from './components/Hero.jsx';
-import ConversionZone from './components/ConversionZone.jsx';
-import ConversionCards from './components/ConversionCards.jsx';
-import PopularConversions from './components/PopularConversions.jsx';
-import PrivacyBanner from './components/PrivacyBanner.jsx';
+import Header from './components/Header.jsx';
+import Workbench from './components/Workbench.jsx';
+import FormatGuide from './components/FormatGuide.jsx';
 import Footer from './components/Footer.jsx';
 import LogPanel from './components/LogPanel.jsx';
 import { createLogger } from './logger.js';
@@ -28,12 +25,9 @@ export default function App() {
 
   return (
     <Shell>
-      <Navbar />
-      <Hero />
-      <ConversionZone onLog={addLog} />
-      <ConversionCards />
-      <PopularConversions />
-      <PrivacyBanner />
+      <Header />
+      <Workbench onLog={addLog} />
+      <FormatGuide />
       <LogPanel logs={logs} onClear={clearLogs} />
       <Footer />
     </Shell>

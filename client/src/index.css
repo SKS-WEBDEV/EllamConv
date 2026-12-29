@@ -4,54 +4,77 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    color-scheme: dark;
+    --background: 234 41% 12%;
+    --foreground: 235 100% 96%;
+    --card: 235 39% 17%;
+    --card-foreground: 235 100% 96%;
+    --popover: 235 39% 17%;
+    --popover-foreground: 235 100% 96%;
+    --primary: 40 100% 58%;
+    --primary-foreground: 234 41% 12%;
+    --secondary: 235 36% 24%;
+    --secondary-foreground: 235 100% 96%;
+    --muted: 235 36% 24%;
+    --muted-foreground: 234 36% 74%;
+    --accent: 235 36% 24%;
+    --accent-foreground: 235 100% 96%;
+    --destructive: 0 100% 78%;
+    --destructive-foreground: 234 41% 12%;
+    --border: 234 36% 30%;
+    --input: 234 36% 30%;
+    --ring: 40 100% 58%;
     --radius: 0.75rem;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+  body {
+    @apply bg-ink font-sans text-foreground antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid #ffb627;
+    outline-offset: 2px;
   }
 }
 
-@layer base {
-  body {
-    @apply bg-background text-foreground;
-    transition: background-color 0.3s ease, color 0.3s ease;
-  }
+/* Outside @layer: these class names are built at runtime and would be purged. */
+.kind-image { --kind: 79 209 197; }
+.kind-media { --kind: 255 122 149; }
+.kind-data { --kind: 176 162 255; }
+.kind-document { --kind: 110 193 255; }
+.kind-archive { --kind: 255 182 39; }
+.kind-other { --kind: 163 168 212; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-5xl px-4 sm:px-6; }
+  .btn-primary { @apply inline-flex items-center justify-center rounded-xl bg-marigold px-5 py-2.5 text-sm font-bold text-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-ghost { @apply inline-flex items-center justify-center rounded-xl border border-line px-4 py-2.5 text-sm font-semibold transition hover:border-mist disabled:cursor-not-allowed disabled:opacity-40; }
+  .control { @apply w-full rounded-xl border border-line bg-ink px-3 py-2 text-sm disabled:opacity-40; }
+
+  .tile { @apply rounded-lg px-3 py-1.5; background: rgb(var(--kind) / 0.16); color: rgb(var(--kind)); }
+  .tile-solid { @apply text-ink; background: rgb(var(--kind)); }
+
+  .dropzone { @apply rounded-3xl border-2 border-dashed border-line bg-panel transition; }
+  .dropzone-active { @apply scale-[1.01] border-marigold; }
+
+  .row { @apply relative grid grid-cols-[auto_1fr] items-center gap-3 overflow-hidden rounded-2xl border border-line bg-panel p-3 md:grid-cols-[auto_1fr_auto]; }
+  .row > * { @apply relative; }
+  .row > .row-fill { @apply absolute inset-y-0 left-0 transition-all duration-300; background: rgb(var(--kind) / 0.14); }
+  .row-tile { @apply grid h-12 w-14 place-items-center px-0 text-xs font-bold; }
+  .row-actions { @apply col-span-2 flex flex-wrap items-center justify-end gap-1.5 md:col-span-1 md:gap-2; }
+  .row-actions .btn-ghost, .row-actions .btn-primary { @apply px-2.5 md:px-4; }
+
+  .action-bar { @apply sticky bottom-0 mt-4 flex flex-wrap justify-end gap-2 border-t border-line py-4; background: rgb(18 20 43 / 0.92); backdrop-filter: blur(8px); }
+
+  .sheet { @apply m-auto w-[min(32rem,calc(100%-1.5rem))] overflow-hidden rounded-3xl border border-line bg-panel p-0 text-foreground; }
+  .sheet::backdrop { background: rgb(8 9 22 / 0.75); backdrop-filter: blur(3px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flip { animation: flip-in 0.4s ease-out; }
+  .sheet[open] { animation: flip-in 0.2s ease-out; }
+}
+
+@keyframes flip-in {
+  from { opacity: 0; transform: translateY(8px); }
 }

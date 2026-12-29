@@ -4,9 +4,9 @@
   "description": "Client-side file conversion. Files never leave your device.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0c10",
-  "theme_color": "#0ea5e9",
-  "orientation": "portrait",
+  "background_color": "#12142b",
+  "theme_color": "#12142b",
+  "orientation": "any",
   "scope": "/",
   "lang": "en",
   "icons": [

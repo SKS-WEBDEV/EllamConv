@@ -7,6 +7,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        ink: '#12142b',
+        panel: '#1b1e3d',
+        line: '#323768',
+        mist: '#a3a8d4',
+        marigold: '#ffb627',
+        danger: '#ff8f8f',
+        kind: { image: '#4fd1c5', media: '#ff7a95', data: '#b0a2ff', document: '#6ec1ff' },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -39,7 +46,8 @@ export default {
         sm: 'calc(var(--radius) - 4px)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Figtree Variable', 'system-ui', 'sans-serif'],
+        display: ['Bricolage Grotesque Variable', 'system-ui', 'sans-serif'],
       },
     },
   },

@@ -1,29 +1,36 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+
+const PAIRS = [
+  ['PNG', 'WEBP', 'image'],
+  ['MP4', 'MP3', 'media'],
+  ['JSON', 'CSV', 'data'],
+  ['TXT', 'PDF', 'document'],
+];
 
 export default function Hero() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % PAIRS.length), 2600);
+    return () => clearInterval(timer);
+  }, []);
+
+  const [from, to, kind] = PAIRS[index];
+
   return (
-    <section className="max-w-4xl mx-auto px-6 py-12 text-center">
-      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-700 text-xs font-medium mb-8">
-        <span className="w-2 h-2 rounded-full bg-cyan-600"></span>
-        <span>Private by default</span>
-      </div>
-
-      <h1 className="text-4xl md:text-6xl font-bold text-slate-900 leading-tight mb-6">
-        Your files.<br />
-        <span className="text-cyan-600">Your device.</span>
+    <div>
+      <h1 className="font-display text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
+        Convert a whole batch, right here.
       </h1>
-
-      <p className="text-lg text-slate-600 max-w-xl mx-auto mb-10">
-        Convert files quickly without compromising your privacy. Everything runs locally in your browser.
+      <p className="mt-5 max-w-md text-lg text-mist">
+        Images, audio, video, data and documents. Set the options per file, and nothing is uploaded.
       </p>
-
-      <button
-        type="button"
-        onClick={() => document.getElementById('file-input')?.click()}
-        className="px-8 py-3 bg-cyan-600 text-white rounded-lg text-lg font-medium hover:bg-cyan-700 transition-colors"
-      >
-        Choose a file
-      </button>
-    </section>
+      <p aria-hidden="true" key={index} className={`flip kind-${kind} mt-8 flex items-center gap-3 font-display text-2xl font-bold`}>
+        <span className="tile">{from}</span>
+        <span className="text-mist">to</span>
+        <span className="tile tile-solid">{to}</span>
+      </p>
+    </div>
   );
 }
