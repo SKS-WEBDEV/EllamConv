@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import Shell from './ez/Shell.jsx';
+import InstallPrompt from './components/InstallPrompt.jsx';
 import Header from './components/Header.jsx';
 import Workbench from './components/Workbench.jsx';
 import FormatGuide from './components/FormatGuide.jsx';
@@ -26,6 +27,7 @@ export default function App() {
   return (
     <Shell>
       <Header />
+      <InstallPrompt />
       <Workbench onLog={addLog} />
       <FormatGuide />
       <LogPanel logs={logs} onClear={clearLogs} />
