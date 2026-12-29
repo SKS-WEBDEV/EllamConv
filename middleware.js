@@ -2,7 +2,7 @@ import { isValidToken, readCookie } from "./lib/verify-token.js";
 
 // Everything except the challenge page, the API and PWA metadata needs a valid cookie.
 export const config = {
-	matcher: "/((?!api/|challenge|manifest\\.json|sw\\.js).*)",
+	matcher: "/((?!api/|challenge|manifest\\.json|icon\\.svg|sw\\.js).*)",
 };
 
 export default async function middleware(request) {
