@@ -54,6 +54,8 @@
   .tile { @apply rounded-lg px-3 py-1.5; background: rgb(var(--kind) / 0.16); color: rgb(var(--kind)); }
   .tile-solid { @apply text-ink; background: rgb(var(--kind)); }
 
+  .tab { @apply -mb-px border-b-2 border-transparent py-3 font-semibold text-mist aria-[current=page]:border-marigold aria-[current=page]:text-foreground; }
+
   .dropzone { @apply rounded-3xl border-2 border-dashed border-line bg-panel transition; }
   .dropzone-active { @apply scale-[1.01] border-marigold; }
 
