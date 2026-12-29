@@ -11,15 +11,16 @@
 		"test": "vitest"
 	},
 	"dependencies": {
+		"@ffmpeg/core": "^0.12.6",
+		"@ffmpeg/ffmpeg": "^0.12.15",
+		"dompurify": "^3.2.0",
+		"jszip": "^3.10.1",
+		"papaparse": "^5.5.2",
+		"pdf-lib": "^1.17.1",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0",
-		"@ffmpeg/core": "^0.12.6",
-		"papaparse": "^5.5.2",
 		"xlsx": "^0.18.5",
-		"yaml": "^2.7.0",
-		"pdf-lib": "^1.17.1",
-		"dompurify": "^3.2.0",
-		"jszip": "^3.10.1"
+		"yaml": "^2.7.0"
 	},
 	"devDependencies": {
 		"@testing-library/jest-dom": "^8.0.0",

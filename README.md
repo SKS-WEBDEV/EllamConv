@@ -13,10 +13,12 @@ A replica of [ezconv](https://github.com/c4lyp5o/ezconv) by c4lyp5o (MIT license
 
 ## Bot verification
 
-EllamConv uses Cloudflare Turnstile to gate access before the app loads. Set these env vars in Vercel:
+Cloudflare Turnstile gates the app. `middleware.js` redirects any request without a valid cookie to `/challenge`; `api/verify-turnstile.js` checks the token and issues a signed, HttpOnly cookie (7 days). Set these env vars in Vercel:
 
-- `NEXT_PUBLIC_CLOUDFLARE_SITEKEY` — public site key (exposed to browser)
-- `CF_TURNSTILE_SECRET` — server-side secret key (never exposed to browser)
+- `NEXT_PUBLIC_CLOUDFLARE_SITEKEY` — public site key, injected into `challenge.html` at build time
+- `CF_TURNSTILE_SECRET` — server-side secret, also used to sign the cookie
+
+The Vite dev server does not run the gate; use `vercel dev` to test it.
 
 ## Credit
 

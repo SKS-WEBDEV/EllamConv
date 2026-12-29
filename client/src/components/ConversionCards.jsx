@@ -11,7 +11,7 @@ const cards = [
     ),
     circleColor: 'bg-lavender-light',
     title: 'Documents',
-    description: 'PDF, DOCX, TXT',
+    description: 'PDF, HTML, TXT',
   },
   {
     icon: (

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import Shell from './ez/Shell.jsx';
 import Navbar from './components/Navbar.jsx';
 import Hero from './components/Hero.jsx';
@@ -10,44 +10,32 @@ import Footer from './components/Footer.jsx';
 import LogPanel from './components/LogPanel.jsx';
 import { createLogger } from './logger.js';
 
-const COOKIE_NAME = '__ezconv_verified';
-
 const logger = createLogger();
 
+// Access is enforced on the server (see /middleware.js), so there is no client-side gate.
 export default function App() {
-  const [gatePassed, setGatePassed] = useState(false);
+  const [logs, setLogs] = useState([]);
 
-  useEffect(() => {
-    if (!hasVerifiedCookie()) {
-      logger.info('Bot verification required', { action: 'redirect', path: '/challenge' });
-      window.location.href = '/challenge';
-      return;
-    }
-    logger.info('Bot verification passed', { action: 'gate_passed' });
-    setGatePassed(true);
+  const addLog = useCallback((level, message, details) => {
+    logger[level](message, details);
+    setLogs(logger.getLogs());
   }, []);
 
-  if (!gatePassed) {
-    return null;
-  }
+  const clearLogs = () => {
+    logger.clear();
+    setLogs([]);
+  };
 
   return (
     <Shell>
       <Navbar />
       <Hero />
-      <ConversionZone />
+      <ConversionZone onLog={addLog} />
       <ConversionCards />
       <PopularConversions />
       <PrivacyBanner />
-      <LogPanel />
+      <LogPanel logs={logs} onClear={clearLogs} />
       <Footer />
     </Shell>
   );
-}
-
-function hasVerifiedCookie() {
-  if (typeof document === 'undefined') return false;
-  const cookie = document.cookie;
-  if (!cookie) return false;
-  return cookie.split(';').some((c) => c.trim().startsWith(`${COOKIE_NAME}=1`));
 }

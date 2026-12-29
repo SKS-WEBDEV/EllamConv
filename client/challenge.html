@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Verify — EllamConv</title>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer onload="renderWidget()" onerror="showError('Turnstile failed to load. Please refresh.')"></script>
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
@@ -52,87 +51,64 @@
       </p>
       <div id="turnstile"></div>
       <div id="error" class="error"></div>
-      <button id="verifyBtn" type="button" disabled>Verify</button>
+      <button id="verifyBtn" type="button" hidden>Try again</button>
       <p style="margin-top: 16px; font-size: 12px; color: #64748b;">
         Built on <a href="https://github.com/c4lyp5o/ezconv" target="_blank" rel="noopener">ezconv</a> by c4lyp5o
       </p>
     </div>
 
     <script>
-      const siteKey = '0x4AAAAAAG9t27nCG4vCqRgV';
+      const siteKey = '%TURNSTILE_SITEKEY%';
       const errorEl = document.getElementById('error');
-      const btn = document.getElementById('verifyBtn');
+      const retryBtn = document.getElementById('verifyBtn');
       let widgetId = null;
 
       function showError(msg) {
         errorEl.textContent = msg;
-        btn.disabled = false;
-        btn.textContent = 'Verify';
+        retryBtn.hidden = false;
       }
 
-      window.verifyTurnstileToken = (token) => {
-        btn.disabled = true;
-        btn.textContent = 'Verifying…';
-        fetch('/api/verify-turnstile', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token }),
-        })
-          .then(async (res) => {
-            if (res.ok) {
-              window.location.href = '/';
-            } else {
-              showError('Verification failed. Try again.');
-              if (widgetId !== null) {
-                turnstile.remove(widgetId);
-                widgetId = null;
-                renderWidget();
-              }
-            }
-          })
-          .catch(() => {
-            showError('Verification service unavailable. Try again.');
-            btn.disabled = false;
-            btn.textContent = 'Verify';
+      retryBtn.addEventListener('click', () => {
+        if (widgetId === null) {
+          window.location.reload();
+          return;
+        }
+        errorEl.textContent = '';
+        retryBtn.hidden = true;
+        turnstile.reset(widgetId);
+      });
+
+      async function verifyToken(token) {
+        errorEl.textContent = '';
+        try {
+          const res = await fetch('/api/verify-turnstile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token }),
           });
-      };
-
-      function renderWidget() {
-        if (typeof turnstile === 'undefined') {
-          showError('Turnstile failed to load. Please refresh.');
-          return;
+          if (res.ok) {
+            window.location.replace('/');
+            return;
+          }
+          showError(res.status >= 500 ? 'Verification service unavailable. Try again.' : 'Verification failed. Try again.');
+        } catch {
+          showError('Network error. Check your connection and try again.');
         }
+      }
 
-        const key = typeof siteKey === 'string' ? siteKey : String(siteKey || '');
-
-        if (!key || key === 'NEXT_PUBLIC_CLOUDFLARE_SITEKEY') {
-          showError('Turnstile site key not configured properly.');
-          btn.disabled = true;
-          return;
-        }
-
+      window.onTurnstileLoad = () => {
         try {
           widgetId = turnstile.render('#turnstile', {
-            siteKey: key,
-            callback: (token) => {
-              window.verifyTurnstileToken(token);
-            },
-            'error-callback': () => {
-              showError('Turnstile error. Refresh and try again.');
-            },
-            'expired-callback': () => {
-              if (widgetId !== null) {
-                turnstile.remove(widgetId);
-                widgetId = null;
-                renderWidget();
-              }
-            },
+            sitekey: siteKey,
+            callback: verifyToken,
+            'error-callback': () => showError('Turnstile error. Try again.'),
+            'expired-callback': () => turnstile.reset(widgetId),
           });
         } catch (err) {
-          showError('Turnstile initialization failed: ' + (err.message || err));
-          btn.disabled = true;
+          showError('Turnstile could not start: ' + (err.message || err));
         }
-      }
+      };
     </script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer onerror="showError('Turnstile failed to load. Please refresh.')"></script>
   </body>
 </html>

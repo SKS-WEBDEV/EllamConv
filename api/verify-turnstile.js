@@ -1,3 +1,5 @@
+import { COOKIE_NAME, MAX_AGE_SECONDS, createToken } from "../lib/verify-token.js";
+
 export default async function handler(req, res) {
 	// Only POST allowed
 	if (req.method !== "POST") {
@@ -97,14 +99,14 @@ export default async function handler(req, res) {
 		});
 	}
 
-	// Verification successful: create cookie
-	const maxAge = 604800;
-
+	// Verification successful: issue a signed cookie that the middleware checks.
+	// SameSite=Lax so visitors arriving from another site are not challenged again.
 	const cookie = [
-		"__ezconv_verified=1",
-		"SameSite=Strict",
+		`${COOKIE_NAME}=${await createToken(secret)}`,
+		"HttpOnly",
+		"SameSite=Lax",
 		"Path=/",
-		`Max-Age=${maxAge}`,
+		`Max-Age=${MAX_AGE_SECONDS}`,
 		"Secure"
 	].join("; ");
 

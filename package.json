@@ -2,6 +2,7 @@
 	"name": "ellamconv",
 	"version": "1.0.0",
 	"private": true,
+	"type": "module",
 	"description": "EllamConv — client-side file conversion tool (replica of ezconv by c4lyp5o)",
 	"scripts": {
 		"postinstall": "bun install --cwd=client",

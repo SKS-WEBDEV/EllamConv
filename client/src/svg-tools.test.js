@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { rasterizeSvg, sanitizeSvg } from "./svg-tools.js";
 
 describe("svg-tools", () => {
@@ -32,10 +32,21 @@ describe("svg-tools", () => {
 
 	describe("rasterizeSvg", () => {
 		it("rasterizes a simple SVG to a data URL", async () => {
-			const svg =
-				'<svg width="10" height="10" xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="red"/></svg>';
-			const result = await rasterizeSvg(svg, 10, 10);
-			expect(result).toStartWith("data:image/");
+			// happy-dom does not load images or draw on canvas, so stand in for both
+			vi.stubGlobal(
+				"Image",
+				class {
+					set src(_) {
+						queueMicrotask(() => this.onload());
+					}
+				},
+			);
+			vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage() {} });
+			vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/png;base64,AA==");
+			const result = await rasterizeSvg("<svg></svg>", 10, 10);
+			expect(result).toMatch(/^data:image\//);
+			vi.unstubAllGlobals();
+			vi.restoreAllMocks();
 		});
 
 		it("throws on empty SVG", async () => {

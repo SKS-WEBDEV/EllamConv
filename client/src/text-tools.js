@@ -5,11 +5,7 @@ export function sanitizeHtml(html) {
 		return "";
 	}
 	return DOMPurify.sanitize(html, {
-		ALLOWED_ATTR: {
-			"*": ["class"],
-			a: ["href"],
-			img: ["src", "alt"],
-		},
+		ALLOWED_ATTR: ["class", "href", "src", "alt"],
 	});
 }
 

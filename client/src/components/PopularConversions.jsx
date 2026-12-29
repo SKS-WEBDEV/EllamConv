@@ -1,6 +1,6 @@
 import React from 'react';
 
-const conversions = ['PDF → DOCX', 'PNG → WEBP', 'MP4 → MP3', 'DOCX → PDF'];
+const conversions = ['JSON → CSV', 'PNG → WEBP', 'MP4 → MP3', 'TXT → PDF'];
 
 export default function PopularConversions() {
   return (

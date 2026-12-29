@@ -17,14 +17,13 @@ export default function Hero() {
         Convert files quickly without compromising your privacy. Everything runs locally in your browser.
       </p>
 
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-        <button className="flex-1 px-6 py-3 bg-cyan-600 text-white rounded-lg text-lg font-medium hover:bg-cyan-700 disabled:bg-cyan-300 disabled:cursor-not-allowed transition-colors" disabled>
-          Choose files
-        </button>
-        <button className="px-4 py-3 bg-white border border-slate-200 text-slate-700 rounded-lg text-lg font-medium hover:bg-slate-50 transition-colors" disabled>
-          Drop files here
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => document.getElementById('file-input')?.click()}
+        className="px-8 py-3 bg-cyan-600 text-white rounded-lg text-lg font-medium hover:bg-cyan-700 transition-colors"
+      >
+        Choose a file
+      </button>
     </section>
   );
 }

@@ -1,75 +1,45 @@
-const CACHE_NAME = 'ellamconv-v1.0.0';
-const SHELL_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-];
+const CACHE_NAME = 'ellamconv-v2';
 
-// Install: cache the app shell
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS))
-  );
-});
+self.addEventListener('install', () => self.skipWaiting());
 
-// Activate: clean up old caches
+// Activate: drop old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
   );
 });
 
-// Fetch: cache-first for shell, network-first for everything else
+// Only cache real, successful responses, never a redirect to the challenge.
+function store(request, response) {
+  if (response.ok && !response.redirected) {
+    const clone = response.clone();
+    caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+  }
+  return response;
+}
+
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
+  const { request } = event;
+  const url = new URL(request.url);
 
-  // Serve the challenge page from network (it's outside the PWA gate)
-  if (url.pathname === '/challenge') {
-    return;
-  }
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/challenge')) return;
 
-  // Shell assets: cache-first
-  if (SHELL_ASSETS.includes(url.pathname) || url.pathname.endsWith('.html')) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        return (
-          cached ||
-          fetch(event.request).then((response) => {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-            return response;
-          })
-        );
-      })
-    );
-    return;
-  }
-
-  // Hashed assets (JS/CSS/WASM): cache-first with network fallback
+  // Hashed assets never change: cache-first
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        return (
-          cached ||
-          fetch(event.request).then((response) => {
-            if (response.ok) {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-            }
-            return response;
-          })
-        );
-      })
+      caches.match(request).then((cached) => cached || fetch(request).then((res) => store(request, res)))
     );
     return;
   }
 
-  // Everything else: network-first with cache fallback
+  // Pages and everything else: network-first, so the server gate and new deploys apply
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(request)
+      .then((res) => store(request, res))
+      .catch(() => caches.match(request))
   );
 });
